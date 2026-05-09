@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>INTERCUBOS Zapopan 2026 — Dashboard de Seguimiento</title>
+<style>
+  :root {
+    --orange: #FF6B1A;
+    --orange-dark: #E55A0F;
+    --orange-light: #FFE4D1;
+    --orange-soft: #FFF4EC;
+    --white: #FFFFFF;
+    --gray-50: #FAFAFA;
+    --gray-100: #F5F5F5;
+    --gray-200: #E8E8E8;
+    --gray-300: #D4D4D4;
+    --gray-500: #737373;
+    --gray-700: #404040;
+    --gray-900: #171717;
+    --green: #16A34A;
+    --yellow: #EAB308;
+    --red: #DC2626;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 24px rgba(255,107,26,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+    color: white;
+    padding: 28px 32px;
+    box-shadow: var(--shadow-lg);
+  }
+  .header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px; max-width: 1400px; margin: 0 auto;
+  }
+  .brand h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+  .countdown {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    padding: 12px 20px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    text-align: center;
+  }
+  .countdown .num { font-size: 28px; font-weight: 800; line-height: 1; }
+  .countdown .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; margin-top: 4px; }
+
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .tabs {
+    display: flex; gap: 4px; background: white; padding: 6px;
+    border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 24px;
+    overflow-x: auto; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 18px; border: none; background: transparent;
+    color: var(--gray-700); font-weight: 500; font-size: 14px;
+    border-radius: 8px; cursor: pointer; white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .tab:hover { background: var(--orange-soft); color: var(--orange-dark); }
+  .tab.active { background: var(--orange); color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: white; padding: 20px; border-radius: 12px;
+    box-shadow: var(--shadow); border-left: 4px solid var(--orange);
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; color: var(--gray-500); font-weight: 600; letter-spacing: 0.05em; }
+  .kpi-value { font-size: 32px; font-weight: 800; color: var(--gray-900); margin-top: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+  .progress-bar {
+    height: 8px; background: var(--gray-200); border-radius: 999px;
+    overflow: hidden; margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--orange) 0%, var(--orange-dark) 100%);
+    border-radius: 999px; transition: width 0.6s ease;
+  }
+
+  .card {
+    background: white; border-radius: 12px; padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; width: 4px; height: 18px; background: var(--orange); border-radius: 2px;
+  }
+
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    align-items: center;
+  }
+  .filters input, .filters select {
+    padding: 8px 12px; border: 1px solid var(--gray-300);
+    border-radius: 8px; font-size: 13px; background: white;
+    transition: border-color 0.15s;
+  }
+  .filters input:focus, .filters select:focus {
+    outline: none; border-color: var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-light);
+  }
+  .filters input { min-width: 220px; }
+  .btn {
+    padding: 8px 16px; border-radius: 8px; border: none;
+    background: var(--orange); color: white; font-weight: 500;
+    font-size: 13px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--orange-dark); }
+  .btn-outline {
+    background: white; color: var(--orange); border: 1px solid var(--orange);
+  }
+  .btn-outline:hover { background: var(--orange-soft); }
+  .btn-ghost {
+    background: transparent; color: var(--gray-700); border: 1px solid var(--gray-300);
+  }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-add {
+    background: var(--orange); color: white; padding: 8px 16px;
+    border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+  }
+  .btn-add:hover { background: var(--orange-dark); }
+
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--gray-200); }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
+  th {
+    background: var(--orange-soft); color: var(--gray-900);
+    text-align: left; padding: 12px; font-weight: 600;
+    border-bottom: 2px solid var(--orange-light); white-space: nowrap;
+    position: sticky; top: 0;
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--gray-200); vertical-align: top; }
+  tr:hover td { background: var(--orange-soft); }
+  tr:last-child td { border-bottom: none; }
+  td.task-name { font-weight: 500; min-width: 240px; }
+  td input[type="text"], td select, td textarea {
+    width: 100%; padding: 6px 8px; border: 1px solid transparent;
+    border-radius: 6px; font-size: 13px; background: transparent;
+    font-family: inherit;
+  }
+  td textarea {
+    resize: vertical; min-height: 36px; line-height: 1.4;
+    width: 180px;
+  }
+  td input[type="text"]:hover, td select:hover, td textarea:hover { background: var(--gray-50); }
+  td input[type="text"]:focus, td select:focus, td textarea:focus {
+    outline: none; border-color: var(--orange); background: white;
+    box-shadow: 0 0 0 2px var(--orange-light);
+  }
+  td input[type="date"] {
+    padding: 6px 8px; border: 1px solid transparent;
+    border-radius: 6px; font-size: 13px; background: transparent;
+    font-family: inherit;
+  }
+  td input[type="date"]:hover { background: var(--gray-50); }
+  td input[type="date"]:focus { outline: none; border-color: var(--orange); background: white; box-shadow: 0 0 0 2px var(--orange-light); }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .status-pendiente { background: #FEF3C7; color: #92400E; }
+  .status-pendiente::before { background: #D97706; }
+  .status-progreso { background: #DBEAFE; color: #1E40AF; }
+  .status-progreso::before { background: #2563EB; }
+  .status-bloqueado { background: #FEE2E2; color: #991B1B; }
+  .status-bloqueado::before { background: #DC2626; }
+  .status-completado { background: #DCFCE7; color: #166534; }
+  .status-completado::before { background: #16A34A; }
+
+  .priority {
+    display: inline-block; padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .priority-alta { background: #FEE2E2; color: #991B1B; }
+  .priority-media { background: #FEF3C7; color: #92400E; }
+  .priority-baja { background: #E0E7FF; color: #3730A3; }
+
+  .team-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .person-card {
+    background: white; border-radius: 12px; padding: 18px;
+    box-shadow: var(--shadow); border-top: 3px solid var(--orange);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .person-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .person-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+  .person-name { font-weight: 700; font-size: 15px; }
+  .person-role { font-size: 12px; color: var(--orange-dark); font-weight: 500; }
+  .person-resp { font-size: 13px; color: var(--gray-700); margin-top: 8px; line-height: 1.55; }
+  .person-stats {
+    display: flex; gap: 12px; margin-top: 12px;
+    padding-top: 12px; border-top: 1px solid var(--gray-200);
+  }
+  .person-stat { flex: 1; }
+  .person-stat-num { font-size: 20px; font-weight: 800; color: var(--orange); }
+  .person-stat-label { font-size: 10px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .raci-cell { text-align: center; cursor: pointer; transition: background 0.15s; min-width: 36px; }
+  .raci-cell:hover { background: var(--orange-soft) !important; }
+  .raci-badge {
+    display: inline-block; width: 22px; height: 22px;
+    border-radius: 50%; line-height: 22px; font-size: 11px; font-weight: 700;
+  }
+  .raci-R { background: var(--orange); color: white; }
+  .raci-A { background: var(--orange-dark); color: white; }
+  .raci-C { background: var(--orange-light); color: var(--orange-dark); }
+  .raci-I { background: var(--gray-200); color: var(--gray-700); }
+
+  .small { font-size: 12px; color: var(--gray-500); }
+  .center { text-align: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .header { padding: 20px; }
+    .container { padding: 16px; }
+  }
+
+  .toolbar-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--gray-700); margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+
+  /* KPI charts */
+  .kpi-chart-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .kpi-chart-card {
+    background: white; border-radius: 12px; padding: 24px;
+    box-shadow: var(--shadow); border-top: 3px solid var(--orange);
+    text-align: center;
+  }
+  .kpi-chart-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--gray-900); }
+  .kpi-chart-card .kpi-target { font-size: 12px; color: var(--gray-500); margin-bottom: 16px; }
+  .donut-wrap { position: relative; display: inline-block; margin: 8px auto; }
+  .donut-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .donut-pct { font-size: 26px; font-weight: 800; color: var(--orange-dark); line-height: 1; }
+  .donut-label { font-size: 10px; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .kpi-meta { display: flex; gap: 14px; justify-content: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-200); flex-wrap: wrap; }
+  .kpi-meta-item { font-size: 12px; }
+  .kpi-meta-item strong { display: block; color: var(--gray-900); font-size: 16px; }
+  .kpi-meta-item span { color: var(--gray-500); }
+  .kpi-input-row { margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+  .kpi-input-row input {
+    width: 130px; padding: 8px 12px; border: 1px solid var(--gray-300);
+    border-radius: 8px; font-size: 14px; text-align: center;
+  }
+  .kpi-input-row input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-light); }
+  .kpi-input-row label { font-size: 12px; color: var(--gray-500); font-weight: 600; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: white; border-radius: 14px; padding: 24px;
+    max-width: 540px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--gray-900); }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--gray-300);
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+  }
+  .form-row textarea { resize: vertical; min-height: 60px; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-light);
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+  .footer-export {
+    background: white; border-radius: 12px; padding: 20px;
+    box-shadow: var(--shadow); margin-top: 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-left: 4px solid var(--gray-300);
+  }
+  .footer-export .small { max-width: 600px; }
+
+  /* Sync indicator */
+  .sync-indicator {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.18); color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .sync-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #22D3EE; box-shadow: 0 0 8px #22D3EE;
+  }
+  .sync-dot.saving { background: #FBBF24; box-shadow: 0 0 8px #FBBF24; animation: pulse 1s infinite; }
+  .sync-dot.error { background: #F87171; box-shadow: 0 0 8px #F87171; }
+  .sync-dot.idle { background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .loading-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.92);
+    display: flex; align-items: center; justify-content: center; z-index: 999;
+    flex-direction: column; gap: 16px;
+  }
+  .spinner {
+    width: 48px; height: 48px; border: 4px solid var(--orange-light);
+    border-top-color: var(--orange); border-radius: 50%; animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-row">
+    <div class="brand">
+      <h1>INTERCUBOS Zapopan 2026</h1>
+      <p>Dashboard de Seguimiento — Plan Maestro · "El Camino del Cubo"</p>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <span class="sync-indicator" id="syncIndicator" title="Estado de sincronización">
+        <span class="sync-dot idle" id="syncDot"></span>
+        <span id="syncText">Sincronizado</span>
+        <button onclick="reloadFromAPI()" title="Recargar desde Sheets" style="background:transparent; border:none; color:white; cursor:pointer; font-size:14px; padding:0 0 0 4px;">↻</button>
+      </span>
+      <div class="countdown" id="countdown">
+        <div class="num" id="cdNum">—</div>
+        <div class="label">Días al evento · 6 jun 2026</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color: var(--gray-700); font-weight: 500;">Cargando datos desde Google Sheets...</div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Resumen</button>
+    <button class="tab" data-tab="tasks">Tareas por Semana</button>
+    <button class="tab" data-tab="team">Equipo</button>
+    <button class="tab" data-tab="raci">Matriz RACI</button>
+    <button class="tab" data-tab="risks">Riesgos</button>
+    <button class="tab" data-tab="vendors">Proveedores</button>
+    <button class="tab" data-tab="kpis">KPIs del Evento</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section class="tab-content active" id="overview">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Avance por semana</div>
+        <div id="weekProgress"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Estatus global de tareas</div>
+        <div id="statusBreakdown"></div>
+      </div>
+    </div>
+
+    <div class="footer-export">
+      <div>
+        <strong style="display:block; font-size:14px; margin-bottom:4px;">Respaldo del dashboard</strong>
+        <span class="small">Exporta el estado actual como JSON. Útil como respaldo antes de la conexión con Google Sheets.</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-outline btn" onclick="exportData()">⬇️ Exportar JSON</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆️ Importar JSON</button>
+        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="tab-content" id="tasks">
+    <div class="filters">
+      <input type="text" id="taskSearch" placeholder="🔍 Buscar tarea..." />
+      <select id="filterWeek">
+        <option value="">Todas las semanas</option>
+        <option value="1">Semana 1 — Cimientos</option>
+        <option value="2">Semana 2 — Producción y Narrativa</option>
+        <option value="3">Semana 3 — Activación y cierre</option>
+        <option value="4">Semana 4 — Ensayo y montaje</option>
+      </select>
+      <select id="filterResponsable">
+        <option value="">Todos los responsables</option>
+      </select>
+      <select id="filterStatus">
+        <option value="">Todos los estatus</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En progreso">En progreso</option>
+        <option value="Bloqueado">Bloqueado</option>
+        <option value="Completado">Completado</option>
+      </select>
+      <select id="filterPriority">
+        <option value="">Todas las prioridades</option>
+        <option value="Alta">Alta</option>
+        <option value="Media">Media</option>
+        <option value="Baja">Baja</option>
+      </select>
+      <div class="toolbar-actions">
+        <button class="btn-ghost btn" onclick="clearFilters()">Limpiar filtros</button>
+        <button class="btn-add" onclick="openAddTaskModal()">+ Agregar tarea</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tasksTable">
+        <thead>
+          <tr>
+            <th style="width: 60px;">#</th>
+            <th>Tarea</th>
+            <th>Semana</th>
+            <th>Responsable</th>
+            <th>Apoyo</th>
+            <th>Fecha Límite</th>
+            <th>Prioridad</th>
+            <th>Estatus</th>
+            <th style="min-width: 200px;">Comentarios</th>
+          </tr>
+        </thead>
+        <tbody id="tasksBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="tab-content" id="team">
+    <div class="card">
+      <div class="card-title">Equipo organizador</div>
+      <p class="small">Cada tarjeta muestra el área principal de cada miembro y un conteo de tareas asignadas y completadas.</p>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <!-- RACI -->
+  <section class="tab-content" id="raci">
+    <div class="card">
+      <div class="card-title">Matriz RACI por workstream</div>
+      <p class="small">Haz clic en una celda para rotar entre R · A · C · I · — (vacío)</p>
+      <div class="legend">
+        <span class="legend-item"><span class="raci-badge raci-R">R</span> Responsible (ejecuta)</span>
+        <span class="legend-item"><span class="raci-badge raci-A">A</span> Accountable (responde por el resultado)</span>
+        <span class="legend-item"><span class="raci-badge raci-C">C</span> Consulted</span>
+        <span class="legend-item"><span class="raci-badge raci-I">I</span> Informed</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="raciTable">
+        <thead><tr id="raciHead"></tr></thead>
+        <tbody id="raciBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section class="tab-content" id="risks">
+    <div class="card">
+      <div class="card-title">Riesgos consolidados</div>
+      <p class="small">Asigna probabilidad e impacto (Alta / Media / Baja) y registra al responsable.</p>
+    </div>
+    <div class="table-wrap">
+      <table id="risksTable">
+        <thead>
+          <tr>
+            <th>Riesgo</th>
+            <th>Probabilidad</th>
+            <th>Impacto</th>
+            <th>Mitigación principal</th>
+            <th>Plan B</th>
+            <th>Responsable</th>
+          </tr>
+        </thead>
+        <tbody id="risksBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VENDORS -->
+  <section class="tab-content" id="vendors">
+    <div class="card">
+      <div class="card-title">Proveedores a confirmar</div>
+    </div>
+    <div class="table-wrap">
+      <table id="vendorsTable">
+        <thead>
+          <tr><th>Categoría</th><th>Proveedor</th><th>Contacto</th><th>Estatus</th></tr>
+        </thead>
+        <tbody id="vendorsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="tab-content" id="kpis">
+    <div class="card">
+      <div class="card-title">KPIs oficiales del evento</div>
+      <p class="small">Captura el avance actual de cada KPI. La gráfica de pastel muestra el porcentaje de la meta alcanzada.</p>
+    </div>
+    <div class="kpi-chart-grid" id="kpisGrid"></div>
+  </section>
+
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-backdrop" id="addTaskModal">
+  <div class="modal">
+    <h2>Agregar nueva tarea</h2>
+    <div class="form-row">
+      <label>Nombre de la tarea *</label>
+      <input type="text" id="ntName" placeholder="Ej: Coordinar logística de prensa" />
+    </div>
+    <div class="form-row">
+      <label>Semana *</label>
+      <select id="ntWeek">
+        <option value="1">Semana 1 — Cimientos</option>
+        <option value="2">Semana 2 — Producción y Narrativa</option>
+        <option value="3">Semana 3 — Activación y cierre</option>
+        <option value="4">Semana 4 — Ensayo y montaje</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label>Responsable</label>
+        <select id="ntResp"></select>
+      </div>
+      <div class="form-row">
+        <label>Apoyo</label>
+        <select id="ntApoyo"></select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-row">
+        <label>Fecha límite</label>
+        <input type="date" id="ntDate" />
+      </div>
+      <div class="form-row">
+        <label>Prioridad</label>
+        <select id="ntPriority">
+          <option value="Alta">Alta</option>
+          <option value="Media" selected>Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Estatus</label>
+      <select id="ntStatus">
+        <option value="Pendiente" selected>Pendiente</option>
+        <option value="En progreso">En progreso</option>
+        <option value="Bloqueado">Bloqueado</option>
+        <option value="Completado">Completado</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Comentarios</label>
+      <textarea id="ntComments" placeholder="Notas, contexto, links..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAddTaskModal()">Cancelar</button>
+      <button class="btn" onclick="addTask()">Agregar tarea</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============== DATA MODEL ==============
+const TEAM = [
+  { id: 'Fabian', name: 'Fabian', role: 'Líder de proyecto', resp: 'Liderazgo general · Gestión VIP · Presupuesto · Decisiones estratégicas' },
+  { id: 'JP', name: 'Juan Pablo', role: 'Producción y narrativa', resp: 'Producción · RRHH y materiales · Cronograma · Minuto a minuto · Sorteos públicos' },
+  { id: 'Marcela', name: 'Marcela', role: 'Legal y contratos', resp: 'Contratos · Sede · Control presupuestal · Responsivas · Seguros' },
+  { id: 'Maria', name: 'Maria', role: 'Compras y BID', resp: 'Compras operativas · Recursos BID · Cronograma · Minuto a minuto' },
+  { id: 'David', name: 'David', role: 'Logística e infraestructura', resp: 'Transporte · Montaje · Provisión de materiales' },
+  { id: 'JuanCa', name: 'JuanCa', role: 'Coaches y registro', resp: 'Enlace con entrenadores · Registros · Apoyo logístico (con David)' },
+  { id: 'Gera', name: 'Gera', role: 'Coaches y registro', resp: 'Enlace con entrenadores · Registros · Briefings de competidores' },
+  { id: 'Carla', name: 'Carla', role: 'Retos y competencia', resp: 'Diseño de retos · Layout estaciones · Cronometraje · Papeletas · Responsivas' },
+  { id: 'GeraSan', name: 'Gera San', role: 'Jueces y porras', resp: 'Apoyo a Carla · Jueces · Asignación de porras · Papeletas · Responsivas' },
+  { id: 'Denisse', name: 'Denisse', role: 'MCs y comunicación', resp: 'Monitoreo digital MCs · Hosts · Comodines en vivo · Comunicación Día D' },
+  { id: 'Aline', name: 'Aline', role: 'Audiovisuales y RRSS', resp: 'Producción de contenidos · Redes sociales Día D' },
+  { id: 'Alan', name: 'Alan', role: 'Seguridad y emergencias', resp: 'Seguridad del recinto · Plan de contingencia · Coordinación médica · Briefings de seguridad y evacuación' },
+];
+
+const WORKSTREAMS = [
+  'Sede y permisos', 'Presupuesto', 'KPIs y reporte impacto', 'Convocatoria a cubos',
+  'Registro competidores', 'Responsivas', 'Diseño de retos y reglas', 'Papeletas de jueces',
+  'Cronometraje y jueces', 'Layout y señalética', 'Material por cubo y rutas', 'Transporte (40 camiones)',
+  'Kit del competidor', 'Uniformes y vestimenta', 'Sonido, pantallas, radios', 'Seguridad (60 elementos)',
+  'Médico y ambulancias', 'Catering staff', 'Video y narrativa', 'Redes sociales y comunicación',
+  'Atención VIP y prensa', 'Klabu (Cubo 21)', 'Minuto a minuto y MCs', 'Monitor digital MCs',
+  'Comodines y hosts en vivo', 'Sorteo público', 'Cámara fija mesa de control', 'Briefing/sync coaches',
+  'Plan de contingencia', 'Pólizas de seguro', 'Briefings día previo', 'Día D — comando central',
+  'Post-evento y reporte impacto'
+];
+
+// ============== INITIAL DATA (loaded from team's JSON v2026-05-09 + new edits) ==============
+const INITIAL_DATA = {
+  tasks: [
+    { id: '1.1', week: 1, name: 'Suscribir contrato de la sede Estadio Charros', responsable: 'Fabian', apoyo: 'Marcela', deadline: '2026-05-12', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.3', week: 1, name: 'Distribuir convocatoria oficial a 20 entidades (deadline inscripción 20 may)', responsable: 'Gera', apoyo: 'JuanCa', deadline: '2026-05-09', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.4', week: 1, name: 'Determinar KPIs del evento y panel de control', responsable: 'JP', apoyo: 'Aline', deadline: '2026-05-12', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.5', week: 1, name: 'Consolidar el presupuesto preliminar', responsable: 'Marcela', apoyo: 'Maria', deadline: '2026-05-11', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.6', week: 1, name: 'Establecer la matriz RACI completa del equipo (12 personas)', responsable: 'Fabian', apoyo: 'JP', deadline: '2026-05-08', priority: 'Alta', status: 'Completado', comments: '' },
+    { id: '1.7', week: 1, name: 'Elaborar el Plan de Contingencia v1 (médico, técnico, VIP)', responsable: 'Alan', apoyo: 'David', deadline: '2026-05-08', priority: 'Alta', status: 'Completado', comments: '' },
+    { id: '1.8', week: 1, name: 'Definir los detalles de la visita Klabu', responsable: 'Fabian', apoyo: 'Aline', deadline: '2026-05-08', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '1.9', week: 1, name: 'Borrador del plano de distribución (carriles y estaciones)', responsable: 'Carla', apoyo: 'GeraSan', deadline: '2026-05-13', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.10', week: 1, name: 'Validar formato de cartas responsivas y plan de recolección', responsable: 'Marcela', apoyo: 'GeraSan', deadline: '2026-05-12', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.11', week: 1, name: 'Definir sistema de cronometraje y registro (digital y físico)', responsable: 'Carla', apoyo: 'GeraSan', deadline: '2026-05-13', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.12', week: 1, name: 'Asignar shadow a cada VIP confirmado', responsable: 'Marcela', apoyo: 'Denisse', deadline: '2026-05-12', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '1.13', week: 1, name: 'Diseño e implementación de papeletas de jueces', responsable: 'Carla', apoyo: 'GeraSan', deadline: '2026-05-13', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.14', week: 1, name: 'Planificación del sorteo público (metodología, insumos, ejecución)', responsable: 'JP', apoyo: 'Denisse', deadline: '2026-05-11', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.15', week: 1, name: 'Programar briefing con coordinadores técnicos y entrenadores', responsable: 'Gera', apoyo: 'JuanCa', deadline: '2026-05-11', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '1.16', week: 1, name: 'Plan de cámara fija en mesa de control (transparencia)', responsable: 'JP', apoyo: 'Aline', deadline: '2026-05-11', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.1', week: 2, name: 'Confirmar la totalidad de los contratos con proveedores', responsable: 'Marcela', apoyo: 'Maria', deadline: '2026-05-18', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.2', week: 2, name: 'Producir y lanzar el video promocional de expectativa', responsable: 'Aline', apoyo: 'JP', deadline: '2026-05-08', priority: 'Alta', status: 'Completado', comments: '' },
+    { id: '2.3', week: 2, name: 'Visita y grabación de los 20 equipos de entrenamiento', responsable: 'Aline', apoyo: 'Marcela', deadline: '2026-05-14', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.4', week: 2, name: 'Diseño y aprobación de la señalética integral', responsable: 'Denisse', apoyo: 'Aline', deadline: '2026-05-18', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.5', week: 2, name: 'Definir el kit del competidor y orden de producción', responsable: 'Marcela', apoyo: 'Maria', deadline: '2026-05-15', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.6', week: 2, name: 'Calendario editorial RRSS (3 sem + Día D + post)', responsable: 'Fabian', apoyo: 'Denisse', deadline: '2026-05-13', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.7', week: 2, name: 'Coordinar batucada, animador y MCs (CV + demos)', responsable: 'Denisse', apoyo: 'Marcela', deadline: '2026-05-18', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.8', week: 2, name: 'Confirmar el transporte (40 autobuses, rutas y horarios)', responsable: 'David', apoyo: 'JuanCa', deadline: '2026-05-18', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.9', week: 2, name: 'Validar cronometraje y papeletas con prueba real', responsable: 'Carla', apoyo: 'GeraSan', deadline: '2026-05-12', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.10', week: 2, name: 'Aprobación del layout final del estadio', responsable: 'Carla', apoyo: 'Denisse', deadline: '2026-05-18', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.11', week: 2, name: 'Plan de catering staff con rol de turnos', responsable: 'Maria', apoyo: 'David', deadline: '2026-05-18', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '2.13', week: 2, name: 'Gestionar pólizas de seguro de evento y RC', responsable: 'Marcela', apoyo: 'Fabian', deadline: '2026-05-15', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.14', week: 2, name: 'Sub-plan Klabu: detalles de visita y agenda', responsable: 'Fabian', apoyo: 'Aline', deadline: '2026-05-18', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '2.16', week: 2, name: 'Producción inicial de papeletas (impresión y prueba)', responsable: 'Carla', apoyo: 'GeraSan', deadline: '2026-05-18', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.17', week: 2, name: 'Preparar y ensayar mecánica del sorteo público', responsable: 'JP', apoyo: 'Denisse', deadline: '2026-05-11', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '2.18', week: 2, name: 'Gestionar permisos para vuelo de drones', responsable: 'JP', apoyo: '', deadline: '2026-05-18', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.1', week: 3, name: 'Conclusión del registro de los 20 equipos (520 competidores)', responsable: 'JuanCa', apoyo: 'Gera', deadline: '2026-05-22', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '3.2', week: 3, name: 'Recolección de cartas responsivas firmadas', responsable: 'JuanCa', apoyo: 'Carla', deadline: '2026-05-11', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '3.3', week: 3, name: 'Publicación de video demostrativo de competencia y normativa', responsable: 'JP', apoyo: 'Gera', deadline: '2026-05-18', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '3.4', week: 3, name: 'Asignación de equipos para porras por carril', responsable: 'Denisse', apoyo: 'Carla', deadline: '2026-05-12', priority: 'Alta', status: 'En progreso', comments: '' },
+    { id: '3.5', week: 3, name: 'Listado y rutas para extracción de materiales por equipo', responsable: 'David', apoyo: 'JuanCa', deadline: '2026-05-25', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '3.6', week: 3, name: 'Plan de transporte finalizado con cronograma por equipo', responsable: 'David', apoyo: 'JuanCa', deadline: '2026-05-25', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '3.7', week: 3, name: 'Asignación de roles a 152 staff/jueces/seguridad/entrenadores', responsable: 'JP', apoyo: 'GeraSan', deadline: '2026-05-25', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '3.8', week: 3, name: 'Publicación de la lista oficial de equipos por grupo', responsable: 'Gera', apoyo: 'JuanCa', deadline: '2026-05-25', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.9', week: 3, name: 'Sesión informativa por área de trabajo a líderes', responsable: 'JP', apoyo: 'Fabian', deadline: '2026-06-01', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.10', week: 3, name: 'Minuto a minuto v2 sometido a revisión', responsable: 'Fabian', apoyo: 'Denisse', deadline: '2026-05-25', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '3.11', week: 3, name: 'Confirmación de atención a VIPs (gobernador, presidente municipal)', responsable: 'Fabian', apoyo: 'Denisse', deadline: '2026-05-25', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '3.12', week: 3, name: 'Estrategia de prensa: vocero, agenda, declaraciones', responsable: 'Denisse', apoyo: 'Marcela', deadline: '2026-05-25', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.13', week: 3, name: 'Confirmación de cobertura de medios e influencers', responsable: 'David', apoyo: 'Aline', deadline: '2026-05-25', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.14', week: 3, name: 'Comunicación de campaña con causa (kilo de ayuda)', responsable: 'Marcela', apoyo: 'JP', deadline: '2026-05-11', priority: 'Baja', status: 'Pendiente', comments: '' },
+    { id: '3.15', week: 3, name: 'Producción de los 4 videos de fomento a la participación', responsable: 'Aline', apoyo: 'JP', deadline: '2026-05-25', priority: 'Media', status: 'En progreso', comments: '' },
+    { id: '3.16', week: 3, name: 'Plan post-evento (desmontaje, agradecimientos, informe)', responsable: 'Fabian', apoyo: 'JP', deadline: '2026-05-25', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.17', week: 3, name: 'Sesión informativa técnica con entrenadores (sincronización)', responsable: 'Gera', apoyo: 'JuanCa', deadline: '2026-05-25', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '3.18', week: 3, name: 'Plan operativo de cámara fija en mesa de control', responsable: 'Aline', apoyo: 'JP', deadline: '2026-05-25', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '3.19', week: 3, name: 'Comunicación a equipos sobre sorteo público y normativa', responsable: 'JP', apoyo: 'Gera', deadline: '2026-05-13', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '4.1', week: 4, name: 'Simulación general MCs y protocolo VIP con cronometraje', responsable: 'Denisse', apoyo: 'JP', deadline: '2026-05-30', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.2', week: 4, name: 'Pruebas de sonido y proyección en la sede', responsable: 'Denisse', apoyo: 'JP', deadline: '2026-06-04', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.3', week: 4, name: 'Briefing de seguridad (60 min) con plan de evacuación', responsable: 'Alan', apoyo: 'David', deadline: '2026-06-04', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.4', week: 4, name: 'Briefing para jueces (40 min) con criterios y papeletas', responsable: 'GeraSan', apoyo: 'Carla', deadline: '2026-06-06', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.5', week: 4, name: 'Briefing para staff general (40 min) con asignación de funciones', responsable: 'JP', apoyo: 'Maria', deadline: '2026-06-04', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.6', week: 4, name: 'Briefing para entrenadores con flujo de competidores', responsable: 'Gera', apoyo: 'JuanCa', deadline: '2026-06-04', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.7', week: 4, name: 'Recepción de materiales en sede y conciliación con inventario', responsable: 'David', apoyo: 'JuanCa', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.8', week: 4, name: 'Montaje preliminar del recinto', responsable: 'David', apoyo: 'JuanCa', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.9', week: 4, name: 'Verificación final con checklist de >100 elementos', responsable: 'JP', apoyo: 'Fabian', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.10', week: 4, name: 'Reunión final previa al evento (todo el equipo)', responsable: 'Fabian', apoyo: 'JP', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.11', week: 4, name: 'Confirmación de logística Klabu (acceso, agenda, mensaje)', responsable: 'Fabian', apoyo: 'JP', deadline: '2026-06-04', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '4.12', week: 4, name: 'Prueba de cronómetro digital y comunicación para MCs', responsable: 'Denisse', apoyo: 'Carla', deadline: '2026-06-04', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.13', week: 4, name: 'Distribución de radios y prueba de canales (45 radios)', responsable: 'Fabian', apoyo: 'David', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.14', week: 4, name: 'Confirmación de entrega de kits (hidratación, refrigerio, pulseras)', responsable: 'Marcela', apoyo: 'Maria', deadline: '2026-06-05', priority: 'Alta', status: 'Pendiente', comments: '' },
+    { id: '4.15', week: 4, name: 'Acopio del kilogramo de ayuda preparado y comunicado', responsable: 'Marcela', apoyo: 'JP', deadline: '2026-06-05', priority: 'Baja', status: 'Pendiente', comments: '' },
+    { id: '4.16', week: 4, name: 'Impresión de checklist físico para cada líder de área', responsable: 'JP', apoyo: 'Maria', deadline: '2026-06-05', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '4.17', week: 4, name: 'Prueba de cámara fija para mesa de control (transparencia)', responsable: 'Aline', apoyo: 'JP', deadline: '2026-06-05', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '4.18', week: 4, name: 'Confirmación del rol de salidas de comida (190 staff)', responsable: 'Maria', apoyo: 'JP', deadline: '2026-06-04', priority: 'Media', status: 'Pendiente', comments: '' },
+    { id: '4.19', week: 4, name: 'Ensayo del sorteo público con materiales reales', responsable: 'Denisse', apoyo: 'JP', deadline: '2026-05-30', priority: 'Alta', status: 'Pendiente', comments: '' },
+  ],
+  raci: {
+    'Sede y permisos': { Fabian: 'A', Marcela: 'R', JP: 'C', Aline: 'I', Denisse: 'I', GeraSan: 'I' },
+    'Presupuesto': { Fabian: 'A', Marcela: 'R', Maria: 'R' },
+    'KPIs y reporte impacto': { Fabian: 'A', JP: 'R', Aline: 'C' },
+    'Convocatoria a cubos': { Fabian: 'A', Gera: 'R', JuanCa: 'R' },
+    'Registro competidores': { JuanCa: 'R', Gera: 'R', Marcela: 'C' },
+    'Responsivas': { Marcela: 'A', Carla: 'R', GeraSan: 'R' },
+    'Diseño de retos y reglas': { Carla: 'A', GeraSan: 'R', JP: 'C' },
+    'Papeletas de jueces': { Carla: 'A', GeraSan: 'R' },
+    'Cronometraje y jueces': { Carla: 'A', GeraSan: 'R' },
+    'Layout y señalética': { Carla: 'A', JP: 'R', David: 'C' },
+    'Material por cubo y rutas': { David: 'A', JuanCa: 'R' },
+    'Transporte (40 camiones)': { David: 'A', JuanCa: 'R' },
+    'Kit del competidor': { Marcela: 'A', Maria: 'R' },
+    'Uniformes y vestimenta': { Marcela: 'A', Maria: 'R' },
+    'Sonido, pantallas, radios': { David: 'A', JP: 'R' },
+    'Seguridad (60 elementos)': { Alan: 'A', David: 'R', Fabian: 'C' },
+    'Médico y ambulancias': { Alan: 'A', David: 'R', Fabian: 'I' },
+    'Catering staff': { Maria: 'A', David: 'R' },
+    'Video y narrativa': { Aline: 'A', JP: 'R' },
+    'Redes sociales y comunicación': { Aline: 'A', Denisse: 'R' },
+    'Atención VIP y prensa': { Fabian: 'A', Denisse: 'R', Aline: 'C' },
+    'Klabu (Cubo 21)': { Fabian: 'A', Aline: 'R' },
+    'Minuto a minuto y MCs': { JP: 'A', Maria: 'R', Denisse: 'C' },
+    'Monitor digital MCs': { Denisse: 'A' },
+    'Comodines y hosts en vivo': { Denisse: 'A' },
+    'Sorteo público': { JP: 'A', Denisse: 'R' },
+    'Cámara fija mesa de control': { JP: 'A', Aline: 'R' },
+    'Briefing/sync coaches': { Gera: 'A', JuanCa: 'R' },
+    'Plan de contingencia': { Alan: 'A', JP: 'R', David: 'R', Fabian: 'C' },
+    'Pólizas de seguro': { Marcela: 'A', Fabian: 'I' },
+    'Briefings día previo': { Fabian: 'A', JP: 'R', Alan: 'C' },
+    'Día D — comando central': { Fabian: 'A', JP: 'R', Alan: 'C' },
+    'Post-evento y reporte impacto': { Fabian: 'A', JP: 'R', Aline: 'C' },
+  },
+  risks: [
+    { name: 'Falla de sonido o proyección', prob: 'Media', impact: 'Alta', mitig: 'Planta de luz de respaldo + técnico in situ + equipo de respaldo', planB: 'Megáfono y comunicación por MC', responsable: 'David' },
+    { name: 'Falla del cronometraje', prob: 'Baja', impact: 'Alta', mitig: 'Doble registro digital + papeleta firmada', planB: 'Anular bloque y repetir según protocolo', responsable: 'Carla' },
+    { name: 'Cancelación o ausencia VIP', prob: 'Media', impact: 'Media', mitig: '3 versiones del guion del MC', planB: 'Improvisación del MC en el momento', responsable: 'Fabian' },
+    { name: 'Lesión grave durante competencia', prob: 'Media', impact: 'Alta', mitig: '2 ambulancias + moto + hospital a 300 m + 10 médicos, 10 enfermeros en sitio, 5 fisioterapeutas', planB: 'Activación inmediata de protocolo médico', responsable: 'Alan' },
+    { name: 'Conflicto o impugnación entre cubos', prob: 'Media', impact: 'Media', mitig: 'Reglamento + capacitación de jueces + cámara mesa de control', planB: 'Mesa de decisión inmediata (Gera San + Carla + juez senior)', responsable: 'Carla' },
+    { name: 'Incidencia en transporte de materiales', prob: 'Baja', impact: 'Alta', mitig: '2 vehículos por sede confirmados', planB: 'Servicios alternativos (Uber u otros)', responsable: 'David' },
+    { name: 'Desborde de filtros de entrada', prob: 'Media', impact: 'Media', mitig: '5 puntos de acceso con escáner para pulseras', planB: 'Apertura adicional + refuerzo de staff', responsable: 'Alan' },
+    { name: 'Bajo registro de un cubo', prob: 'Media', impact: 'Media', mitig: 'Seguimiento individual por head coach', planB: 'Refuerzos de otro equipo autorizados', responsable: 'Gera' },
+    { name: 'Incumplimiento cuota 6H/12M', prob: 'Baja', impact: 'Media', mitig: 'Validación al cierre del registro (20 may)', planB: 'Apoyo de personal voluntario', responsable: 'JuanCa' },
+    { name: 'Baja cobertura mediática', prob: 'Media', impact: 'Media', mitig: 'Dossier + influencers + boletines + RRSS por Aline', planB: 'Distribución intensiva de contenido propio de alto impacto', responsable: 'Aline' },
+    { name: 'Crítica política o protesta', prob: 'Baja', impact: 'Alta', mitig: 'Protocolo de salida discreta', planB: 'Vocero único: Fabian', responsable: 'Fabian' },
+    { name: 'Robo o extravío de material', prob: 'Baja', impact: 'Media', mitig: 'Inventario + custodia', planB: 'Reposición express', responsable: 'Alan' },
+  ],
+  vendors: [
+    { category: 'Sede del evento', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Indumentaria y vestuario', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Señalización e identificación', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Suministro de hidratación', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Premios y reconocimientos (medallas y trofeos)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Banderines y área de fotografía', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Sistema de audio de alta fidelidad', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Pantallas de proyección de gran formato', name: '', contact: '', status: 'Pendiente' },
+    { category: 'CCTV y cámara fija para mesa de control', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Brazaletes de acceso (3 tonalidades)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Paquete del competidor', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Refrigerios y barras energéticas', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Equipos de radiocomunicación (35 + 5 reserva)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Servicio de transporte (40 autobuses)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Personal de catering (190 asistentes)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Equipo de producción audiovisual', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Animador y grupo de percusión', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Invitado influyente (Influencer)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Pólizas de seguro', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Conexión WiFi para prensa', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Insumos para competencia (discos, costales, bloques, conos)', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Cronómetro digital', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Sistemas de comunicación interna para MCs', name: '', contact: '', status: 'Pendiente' },
+    { category: 'Impresión de papeletas para jueces', name: '', contact: '', status: 'Pendiente' },
+  ],
+  kpis: [
+    { name: 'Inscripciones nuevas al programa', target: 'Mín 500 registros (30 días post-evento)', targetValue: 500, unit: 'registros', responsable: 'JP + Gera', source: 'Sistema interno de registro', current: 0 },
+    { name: 'Asistencia al evento', target: 'Mín 4,000 participantes', targetValue: 4000, unit: 'asistentes', responsable: 'David', source: 'Conteo de pulseras distribuidas', current: 0 },
+    { name: 'Alcance en redes sociales', target: 'Mín 2 millones de impresiones', targetValue: 2000000, unit: 'impresiones', responsable: 'Aline', source: 'Meta Insights, Analíticas TikTok', current: 0 },
+    { name: 'Satisfacción de asistentes', target: 'Promedio 4.5 / 5', targetValue: 4.5, unit: 'estrellas', responsable: 'JP + Aline', source: 'Encuesta breve vía QR el Día D', current: 0 },
+  ],
+};
+
+// ============== CONFIG (Google Sheets backend) ==============
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxJfAGpPXVyZBR-z8-DKg8pJ4xgQzk4g7S0LL0Ot42EApMY0pDSGjAuhd7-hQ6ekhME/exec';
+
+// ============== STATE MANAGEMENT ==============
+let state = JSON.parse(JSON.stringify(INITIAL_DATA)); // arranca con valores iniciales hasta que cargue Sheets
+
+// Sync indicator helpers
+function setSyncStatus(status, text) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  if (!dot || !txt) return;
+  dot.className = 'sync-dot ' + status;
+  txt.textContent = text;
+}
+
+// Cache local de respaldo (por si Sheets falla)
+function saveLocalCache() {
+  try { localStorage.setItem('intercubos_cache', JSON.stringify(state)); } catch(e){}
+}
+function loadLocalCache() {
+  const cached = localStorage.getItem('intercubos_cache');
+  if (cached) {
+    try { return JSON.parse(cached); } catch(e){}
+  }
+  return null;
+}
+
+// ============== API LAYER ==============
+async function apiPost(action, payload) {
+  setSyncStatus('saving', 'Guardando...');
+  try {
+    const res = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      // No Content-Type header → text/plain → sin CORS preflight
+      body: JSON.stringify({ action, ...payload }),
+      redirect: 'follow'
+    });
+    const txt = await res.text();
+    let json;
+    try { json = JSON.parse(txt); } catch(e) {
+      throw new Error('Respuesta inválida del servidor');
+    }
+    if (json && json.ok === false) throw new Error(json.error || 'Error desconocido');
+    setSyncStatus('idle', 'Sincronizado');
+    saveLocalCache();
+    return json;
+  } catch (err) {
+    console.error('apiPost error:', err);
+    setSyncStatus('error', 'Error al guardar');
+    saveLocalCache();
+    return { ok: false, error: String(err) };
+  }
+}
+
+async function apiReadAll() {
+  setSyncStatus('saving', 'Cargando...');
+  try {
+    const res = await fetch(WEB_APP_URL, { method: 'GET', redirect: 'follow' });
+    const json = await res.json();
+    setSyncStatus('idle', 'Sincronizado');
+    return json;
+  } catch (err) {
+    console.error('apiReadAll error:', err);
+    setSyncStatus('error', 'Sin conexión');
+    return null;
+  }
+}
+
+async function reloadFromAPI() {
+  const data = await apiReadAll();
+  if (!data) {
+    alert('No se pudo conectar con Google Sheets. Revisa tu conexión.');
+    return;
+  }
+  // Normaliza tipos
+  data.tasks = (data.tasks || []).map(t => ({
+    ...t,
+    week: parseInt(t.week) || 1,
+    comments: t.comments || ''
+  }));
+  data.kpis = (data.kpis || []).map(k => ({
+    ...k,
+    targetValue: parseFloat(k.targetValue) || 1,
+    current: parseFloat(k.current) || 0
+  }));
+  state = data;
+  saveLocalCache();
+  renderAll();
+}
+
+// Compatibilidad: estos no hacen nada nuevo, dejados para no romper código existente
+function saveState() { saveLocalCache(); }
+
+// ============== UTILS ==============
+function initials(name) {
+  const parts = name.split(' ').filter(p => p);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return parts.map(p => p[0]).slice(0, 2).join('').toUpperCase();
+}
+
+// ============== COUNTDOWN ==============
+function updateCountdown() {
+  const event = new Date('2026-06-06T17:00:00-06:00');
+  const now = new Date();
+  const days = Math.max(0, Math.ceil((event - now) / (1000*60*60*24)));
+  document.getElementById('cdNum').textContent = days;
+}
+
+// ============== TABS ==============
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ============== OVERVIEW ==============
+function renderOverview() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.status === 'Completado').length;
+  const inprog = state.tasks.filter(t => t.status === 'En progreso').length;
+  const blocked = state.tasks.filter(t => t.status === 'Bloqueado').length;
+  const pending = state.tasks.filter(t => t.status === 'Pendiente').length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const highPriority = state.tasks.filter(t => t.priority === 'Alta' && t.status !== 'Completado').length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Avance global</div>
+      <div class="kpi-value">${pct}%</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="kpi-sub">${done} de ${total} tareas completadas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">En progreso</div>
+      <div class="kpi-value">${inprog}</div>
+      <div class="kpi-sub">tareas activas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Prioridad Alta abiertas</div>
+      <div class="kpi-value" style="color:${highPriority > 10 ? 'var(--red)' : 'var(--orange)'}">${highPriority}</div>
+      <div class="kpi-sub">requieren atención</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bloqueadas</div>
+      <div class="kpi-value" style="color:${blocked > 0 ? 'var(--red)' : 'var(--green)'}">${blocked}</div>
+      <div class="kpi-sub">${blocked === 0 ? 'sin bloqueos' : 'requiere atención inmediata'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Equipo organizador</div>
+      <div class="kpi-value">${TEAM.length}</div>
+      <div class="kpi-sub">personas activas</div>
+    </div>
+  `;
+
+  const weekNames = { 1: 'Semana 1 — Cimientos', 2: 'Semana 2 — Producción', 3: 'Semana 3 — Activación', 4: 'Semana 4 — Ensayo' };
+  let weekHtml = '';
+  for (let w = 1; w <= 4; w++) {
+    const ws = state.tasks.filter(t => t.week === w);
+    const wd = ws.filter(t => t.status === 'Completado').length;
+    const wpct = ws.length ? Math.round((wd / ws.length) * 100) : 0;
+    weekHtml += `
+      <div style="margin-bottom: 14px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <strong>${weekNames[w]}</strong>
+          <span class="small">${wd}/${ws.length} · ${wpct}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${wpct}%"></div></div>
+      </div>
+    `;
+  }
+  document.getElementById('weekProgress').innerHTML = weekHtml;
+
+  const breakdownData = [
+    { label: 'Completado', count: done, color: 'var(--green)' },
+    { label: 'En progreso', count: inprog, color: '#2563EB' },
+    { label: 'Pendiente', count: pending, color: '#D97706' },
+    { label: 'Bloqueado', count: blocked, color: 'var(--red)' },
+  ];
+  document.getElementById('statusBreakdown').innerHTML = breakdownData.map(d => {
+    const dpct = total ? Math.round((d.count / total) * 100) : 0;
+    return `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+          <span><span style="display:inline-block; width:8px; height:8px; background:${d.color}; border-radius:50%; margin-right:6px;"></span>${d.label}</span>
+          <span class="small"><strong>${d.count}</strong> · ${dpct}%</span>
+        </div>
+        <div class="progress-bar"><div style="width:${dpct}%; height:100%; background:${d.color}; border-radius:999px;"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============== TASKS ==============
+function populateResponsableFilter() {
+  const sel = document.getElementById('filterResponsable');
+  TEAM.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.id; opt.textContent = t.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderTasks() {
+  const search = document.getElementById('taskSearch').value.toLowerCase();
+  const fw = document.getElementById('filterWeek').value;
+  const fr = document.getElementById('filterResponsable').value;
+  const fs = document.getElementById('filterStatus').value;
+  const fp = document.getElementById('filterPriority').value;
+
+  const filtered = state.tasks.filter(t => {
+    if (search && !t.name.toLowerCase().includes(search) && !t.id.includes(search) && !(t.comments||'').toLowerCase().includes(search)) return false;
+    if (fw && t.week !== parseInt(fw)) return false;
+    if (fr && t.responsable !== fr) return false;
+    if (fs && t.status !== fs) return false;
+    if (fp && t.priority !== fp) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('tasksBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="center small" style="padding:32px;">Sin resultados — ajusta los filtros</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(t => {
+    const idx = state.tasks.findIndex(x => x.id === t.id);
+    return `
+      <tr>
+        <td><strong>${t.id}</strong></td>
+        <td class="task-name">${t.name}</td>
+        <td>S${t.week}</td>
+        <td>${selectTeam(idx, 'responsable', t.responsable)}</td>
+        <td>${selectTeam(idx, 'apoyo', t.apoyo)}</td>
+        <td><input type="date" value="${t.deadline || ''}" onchange="updateTask(${idx}, 'deadline', this.value)"></td>
+        <td>${selectField(idx, 'priority', t.priority, ['Alta','Media','Baja'], 'priority priority-' + (t.priority||'').toLowerCase())}</td>
+        <td>${selectField(idx, 'status', t.status, ['Pendiente','En progreso','Bloqueado','Completado'], 'status status-' + (t.status||'').toLowerCase().replace(' ', '-'))}</td>
+        <td><textarea placeholder="Notas..." onchange="updateTask(${idx}, 'comments', this.value)">${(t.comments||'').replace(/</g,'&lt;')}</textarea></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function selectTeam(idx, field, value) {
+  const opts = ['<option value="">—</option>'].concat(TEAM.map(t => `<option value="${t.id}" ${t.id === value ? 'selected' : ''}>${t.name}</option>`));
+  return `<select onchange="updateTask(${idx}, '${field}', this.value); renderTeam(); renderOverview();">${opts.join('')}</select>`;
+}
+
+function selectField(idx, field, value, options, cls) {
+  const opts = options.map(o => `<option value="${o}" ${o === value ? 'selected' : ''}>${o}</option>`);
+  return `<select class="${cls}" onchange="updateTask(${idx}, '${field}', this.value); renderTasks(); renderOverview(); renderTeam();">${opts.join('')}</select>`;
+}
+
+function updateTask(idx, field, value) {
+  state.tasks[idx][field] = value;
+  saveLocalCache();
+  apiPost('updateTask', { taskId: state.tasks[idx].id, field, value });
+}
+
+function clearFilters() {
+  ['taskSearch','filterWeek','filterResponsable','filterStatus','filterPriority'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  renderTasks();
+}
+
+// ============== ADD TASK ==============
+function openAddTaskModal() {
+  // Populate selects
+  const respSel = document.getElementById('ntResp');
+  const apoSel = document.getElementById('ntApoyo');
+  respSel.innerHTML = '<option value="">—</option>' + TEAM.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  apoSel.innerHTML = '<option value="">—</option>' + TEAM.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  // Reset
+  document.getElementById('ntName').value = '';
+  document.getElementById('ntWeek').value = '1';
+  document.getElementById('ntDate').value = '';
+  document.getElementById('ntPriority').value = 'Media';
+  document.getElementById('ntStatus').value = 'Pendiente';
+  document.getElementById('ntComments').value = '';
+  document.getElementById('addTaskModal').classList.add('active');
+}
+
+function closeAddTaskModal() {
+  document.getElementById('addTaskModal').classList.remove('active');
+}
+
+function nextTaskId(week) {
+  const inWeek = state.tasks.filter(t => t.week === week);
+  let max = 0;
+  inWeek.forEach(t => {
+    const parts = t.id.split('.');
+    const n = parseInt(parts[1]);
+    if (!isNaN(n) && n > max) max = n;
+  });
+  return `${week}.${max + 1}`;
+}
+
+function addTask() {
+  const name = document.getElementById('ntName').value.trim();
+  if (!name) { alert('La tarea necesita un nombre'); return; }
+  const week = parseInt(document.getElementById('ntWeek').value);
+  const newTask = {
+    id: nextTaskId(week),
+    week: week,
+    name: name,
+    responsable: document.getElementById('ntResp').value,
+    apoyo: document.getElementById('ntApoyo').value,
+    deadline: document.getElementById('ntDate').value,
+    priority: document.getElementById('ntPriority').value,
+    status: document.getElementById('ntStatus').value,
+    comments: document.getElementById('ntComments').value,
+  };
+  state.tasks.push(newTask);
+  saveLocalCache();
+  apiPost('addTask', { task: newTask });
+  closeAddTaskModal();
+  renderTasks();
+  renderOverview();
+  renderTeam();
+}
+
+// ============== TEAM ==============
+function renderTeam() {
+  const grid = document.getElementById('teamGrid');
+  grid.innerHTML = TEAM.map(p => {
+    const taskAssigned = state.tasks.filter(t => t.responsable === p.id || t.apoyo === p.id);
+    const completed = taskAssigned.filter(t => t.status === 'Completado').length;
+    const open = taskAssigned.length - completed;
+    return `
+      <div class="person-card">
+        <div class="person-header">
+          <div class="avatar">${initials(p.name)}</div>
+          <div>
+            <div class="person-name">${p.name}</div>
+            <div class="person-role">${p.role}</div>
+          </div>
+        </div>
+        <div class="person-resp">${p.resp}</div>
+        <div class="person-stats">
+          <div class="person-stat">
+            <div class="person-stat-num">${taskAssigned.length}</div>
+            <div class="person-stat-label">Asignadas</div>
+          </div>
+          <div class="person-stat">
+            <div class="person-stat-num">${open}</div>
+            <div class="person-stat-label">Abiertas</div>
+          </div>
+          <div class="person-stat">
+            <div class="person-stat-num" style="color: var(--green);">${completed}</div>
+            <div class="person-stat-label">Completadas</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============== RACI ==============
+function renderRaci() {
+  let head = '<th style="min-width:220px;">Workstream</th>';
+  TEAM.forEach(t => head += `<th class="center" style="min-width:60px;">${t.name.split(' ')[0]}</th>`);
+  document.getElementById('raciHead').innerHTML = head;
+
+  const body = WORKSTREAMS.map(ws => {
+    let row = `<td><strong>${ws}</strong></td>`;
+    TEAM.forEach(t => {
+      const v = (state.raci[ws] || {})[t.id] || '';
+      const cls = v ? 'raci-' + v : '';
+      row += `<td class="raci-cell" onclick="rotateRaci('${ws}','${t.id}')">${v ? `<span class="raci-badge ${cls}">${v}</span>` : '<span style="color:var(--gray-300);">—</span>'}</td>`;
+    });
+    return `<tr>${row}</tr>`;
+  }).join('');
+  document.getElementById('raciBody').innerHTML = body;
+}
+
+function rotateRaci(ws, person) {
+  const cycle = ['', 'R', 'A', 'C', 'I'];
+  if (!state.raci[ws]) state.raci[ws] = {};
+  const cur = state.raci[ws][person] || '';
+  const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+  if (next === '') delete state.raci[ws][person];
+  else state.raci[ws][person] = next;
+  saveLocalCache();
+  apiPost('updateRACI', { workstream: ws, person, value: next });
+  renderRaci();
+}
+
+// ============== RISKS ==============
+function renderRisks() {
+  document.getElementById('risksBody').innerHTML = state.risks.map((r, i) => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>
+        <select onchange="state.risks[${i}].prob=this.value; saveLocalCache(); apiPost('updateRisk', {index: ${i}, field: 'prob', value: this.value});">
+          <option value="">—</option>
+          <option ${r.prob==='Alta'?'selected':''}>Alta</option>
+          <option ${r.prob==='Media'?'selected':''}>Media</option>
+          <option ${r.prob==='Baja'?'selected':''}>Baja</option>
+        </select>
+      </td>
+      <td>
+        <select onchange="state.risks[${i}].impact=this.value; saveLocalCache(); apiPost('updateRisk', {index: ${i}, field: 'impact', value: this.value});">
+          <option value="">—</option>
+          <option ${r.impact==='Alta'?'selected':''}>Alta</option>
+          <option ${r.impact==='Media'?'selected':''}>Media</option>
+          <option ${r.impact==='Baja'?'selected':''}>Baja</option>
+        </select>
+      </td>
+      <td>${r.mitig}</td>
+      <td>${r.planB}</td>
+      <td>
+        <select onchange="state.risks[${i}].responsable=this.value; saveLocalCache(); apiPost('updateRisk', {index: ${i}, field: 'responsable', value: this.value});">
+          <option value="">—</option>
+          ${TEAM.map(t => `<option value="${t.id}" ${t.id===r.responsable?'selected':''}>${t.name}</option>`).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============== VENDORS ==============
+function renderVendors() {
+  document.getElementById('vendorsBody').innerHTML = state.vendors.map((v, i) => `
+    <tr>
+      <td><strong>${v.category}</strong></td>
+      <td><input type="text" value="${(v.name||'').replace(/"/g,'&quot;')}" onchange="state.vendors[${i}].name=this.value; saveLocalCache(); apiPost('updateVendor', {index: ${i}, field: 'name', value: this.value});" placeholder="Nombre del proveedor"></td>
+      <td><input type="text" value="${(v.contact||'').replace(/"/g,'&quot;')}" onchange="state.vendors[${i}].contact=this.value; saveLocalCache(); apiPost('updateVendor', {index: ${i}, field: 'contact', value: this.value});" placeholder="Contacto"></td>
+      <td>
+        <select onchange="state.vendors[${i}].status=this.value; saveLocalCache(); apiPost('updateVendor', {index: ${i}, field: 'status', value: this.value});" class="status status-${(v.status||'').toLowerCase()}">
+          <option ${v.status==='Pendiente'?'selected':''}>Pendiente</option>
+          <option ${v.status==='En progreso'?'selected':''}>En progreso</option>
+          <option ${v.status==='Bloqueado'?'selected':''}>Bloqueado</option>
+          <option ${v.status==='Completado'?'selected':''}>Completado</option>
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============== KPIS WITH PIE CHARTS ==============
+function formatNum(n) {
+  if (n == null || n === '') return '0';
+  const num = parseFloat(n);
+  if (isNaN(num)) return '0';
+  if (num >= 1000000) return (num/1000000).toFixed(2).replace(/\.0+$/,'') + 'M';
+  if (num >= 1000) return (num/1000).toFixed(1).replace(/\.0$/,'') + 'k';
+  return num.toLocaleString('es-MX');
+}
+
+function donutSVG(pct) {
+  const r = 50, c = 2 * Math.PI * r;
+  const safe = Math.max(0, Math.min(100, pct));
+  const arc = c * (safe / 100);
+  return `
+    <svg viewBox="0 0 130 130" width="150" height="150">
+      <circle cx="65" cy="65" r="${r}" fill="none" stroke="var(--orange-light)" stroke-width="14"/>
+      <circle cx="65" cy="65" r="${r}" fill="none" stroke="var(--orange)" stroke-width="14"
+              stroke-dasharray="${arc} ${c-arc}" stroke-dashoffset="0"
+              transform="rotate(-90 65 65)" stroke-linecap="round" />
+    </svg>
+  `;
+}
+
+function renderKPIs() {
+  const grid = document.getElementById('kpisGrid');
+  grid.innerHTML = state.kpis.map((k, i) => {
+    const cur = parseFloat(k.current) || 0;
+    const tgt = parseFloat(k.targetValue) || 1;
+    const pct = Math.round((cur / tgt) * 100);
+    const safePct = Math.min(100, Math.max(0, pct));
+    return `
+      <div class="kpi-chart-card">
+        <h3>${k.name}</h3>
+        <div class="kpi-target">${k.target}</div>
+        <div class="donut-wrap">
+          ${donutSVG(safePct)}
+          <div class="donut-center">
+            <div class="donut-pct">${pct}%</div>
+            <div class="donut-label">de la meta</div>
+          </div>
+        </div>
+        <div class="kpi-input-row">
+          <label>Actual:</label>
+          <input type="number" step="any" value="${cur}" onchange="updateKPI(${i}, this.value)" />
+          <span class="small">${k.unit}</span>
+        </div>
+        <div class="kpi-meta">
+          <div class="kpi-meta-item"><strong>${formatNum(cur)}</strong><span>actual</span></div>
+          <div class="kpi-meta-item"><strong>${formatNum(tgt)}</strong><span>meta</span></div>
+          <div class="kpi-meta-item"><strong>${formatNum(Math.max(0, tgt - cur))}</strong><span>por alcanzar</span></div>
+        </div>
+        <div class="small" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--gray-200);">
+          <strong>Responsable:</strong> ${k.responsable}<br/>
+          <strong>Fuente:</strong> ${k.source}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateKPI(idx, value) {
+  const num = parseFloat(value) || 0;
+  state.kpis[idx].current = num;
+  saveLocalCache();
+  apiPost('updateKPI', { index: idx, field: 'current', value: num });
+  renderKPIs();
+}
+
+// ============== EXPORT / IMPORT ==============
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `intercubos-${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      // Ensure schema completeness
+      state.tasks = (state.tasks || []).map(t => ({ comments: '', ...t }));
+      saveState(); renderAll();
+      alert('✅ Datos importados correctamente');
+    } catch (err) { alert('Error al importar: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+// ============== INIT ==============
+function renderAll() {
+  renderOverview();
+  renderTasks();
+  renderTeam();
+  renderRaci();
+  renderRisks();
+  renderVendors();
+  renderKPIs();
+}
+
+async function bootstrap() {
+  updateCountdown();
+  populateResponsableFilter();
+  ['taskSearch','filterWeek','filterResponsable','filterStatus','filterPriority'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderTasks);
+    document.getElementById(id).addEventListener('change', renderTasks);
+  });
+  document.getElementById('addTaskModal').addEventListener('click', (e) => {
+    if (e.target.id === 'addTaskModal') closeAddTaskModal();
+  });
+
+  // Carga inicial desde Sheets (con fallback a cache local si falla)
+  const data = await apiReadAll();
+  if (data) {
+    data.tasks = (data.tasks || []).map(t => ({
+      ...t,
+      week: parseInt(t.week) || 1,
+      comments: t.comments || ''
+    }));
+    data.kpis = (data.kpis || []).map(k => ({
+      ...k,
+      targetValue: parseFloat(k.targetValue) || 1,
+      current: parseFloat(k.current) || 0
+    }));
+    state = data;
+    saveLocalCache();
+  } else {
+    const cached = loadLocalCache();
+    if (cached) {
+      state = cached;
+      setSyncStatus('error', 'Sin conexión — usando cache local');
+    }
+  }
+
+  renderAll();
+  // Oculta loading overlay
+  const ov = document.getElementById('loadingOverlay');
+  if (ov) ov.style.display = 'none';
+
+  // Auto-recarga cada 60 segundos (no interrumpe si el usuario está editando)
+  setInterval(async () => {
+    const active = document.activeElement;
+    if (active && ['INPUT','TEXTAREA','SELECT'].includes(active.tagName)) return;
+    const fresh = await apiReadAll();
+    if (fresh) {
+      fresh.tasks = (fresh.tasks || []).map(t => ({ ...t, week: parseInt(t.week) || 1, comments: t.comments || '' }));
+      fresh.kpis = (fresh.kpis || []).map(k => ({ ...k, targetValue: parseFloat(k.targetValue) || 1, current: parseFloat(k.current) || 0 }));
+      state = fresh;
+      saveLocalCache();
+      renderAll();
+    }
+  }, 60000);
+}
+
+document.addEventListener('DOMContentLoaded', bootstrap);
+</script>
+</body>
+</html>
